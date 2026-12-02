@@ -135,14 +135,15 @@ module.exports = function(router, ctx) {
     // undefined and the UI would show the HTML default "Free").
     if (user) {
       prefs.plan = user.plan || 'free';
-      prefs.displayName = user.displayName || user.studio;
+      prefs.name = user.studio;   // (an owner-level account: its studio)
       prefs.email = user.email;
     } else if (req.user.role === 'client') {
       try {
         const c = await storage.get('client', req.user.slug);
         if (c && c.data) {
           prefs.plan = c.data.tier || c.data.plan || 'free';
-          prefs.displayName = c.data.displayName || c.data.username || c.data.handle || req.user.email;
+          const pn = require.main.require('./lib/personName');   // THE NAME (lib/personName, Damon 2026-12-02: there is no display name)
+          prefs.name = (pn.siteOn() ? pn.personName(c.data, pn.studioNames(await storage.list('thing'))[req.user.slug]) : c.data.username) || c.data.username || c.data.handle || req.user.email;
           prefs.email = c.data.email || req.user.email;
         }
       } catch (_) {}
@@ -462,7 +463,7 @@ module.exports = function(router, ctx) {
 
     // collect user profile
     const user = readUser(studio);
-    const profile = user ? { studio: user.studio, email: user.email, displayName: user.displayName, plan: user.plan, createdAt: user.createdAt } : {};
+    const profile = user ? { studio: user.studio, email: user.email, plan: user.plan, createdAt: user.createdAt } : {};
 
     // collect settings
     const settingsRec = await getSettingsRecord(studio);
@@ -535,9 +536,13 @@ module.exports = function(router, ctx) {
     if (!requireAdmin(req, res)) return;
     const all = await storage.list('team_member', { studio: req.user.studio });
     const members = [], ic = await require.main.require('./lib/profile-icon').iconsFor(storage, all.map((m) => String((m.data || m).email || '').toLowerCase()));
+    // each member's NAME (lib/personName): their account's, found by their email; none yet - the row shows the email
+    const pn = require.main.require('./lib/personName'), naming = pn.siteOn(), sn = naming ? pn.studioNames(await storage.list('thing')) : {}, byMail = {};
+    ((await storage.list('client')) || []).forEach((c) => { const d = c.data || c, em = String(d.email || '').toLowerCase(); if (em && !byMail[em]) byMail[em] = [c.id, d]; });
+    const nameOf = (em) => { const h = byMail[String(em || '').toLowerCase()]; return h ? ((naming ? pn.personName(h[1], sn[h[0]]) : h[1].username) || h[1].username || null) : null; };
     for (const m of all) {
       const full = await storage.get('team_member', m.id);
-      if (full) members.push({ id: full.id, email: full.data.email, displayName: full.data.displayName, profile_icon: ic[String(full.data.email || '').toLowerCase()] || null, role: full.data.role || 'member', modVisibility: full.data.modVisibility || {}, lastLoginAt: full.data.lastLoginAt, createdAt: full.data.createdAt });
+      if (full) members.push({ id: full.id, email: full.data.email, name: nameOf(full.data.email), profile_icon: ic[String(full.data.email || '').toLowerCase()] || null, role: full.data.role || 'member', modVisibility: full.data.modVisibility || {}, lastLoginAt: full.data.lastLoginAt, createdAt: full.data.createdAt });
     }
     res.json(members);
   });
@@ -545,7 +550,7 @@ module.exports = function(router, ctx) {
   // POST /team/invite — create invitation
   router.post('/team/invite', async (req, res) => {
     if (!requireAdmin(req, res)) return;
-    const { email, displayName } = req.body || {};
+    const { email } = req.body || {};
     if (!email) return res.error(400, 'Missing email');
     // Check if already a member
     const existing = await storage.list('team_member', { email });
@@ -558,7 +563,6 @@ module.exports = function(router, ctx) {
     const invite = await storage.create('team_invite', {
       studio: req.user.studio,
       email,
-      displayName: displayName || email.split('@')[0],
       token,
       invitedBy: req.user.userId || null,
       status: 'pending',
@@ -578,7 +582,7 @@ module.exports = function(router, ctx) {
           from: (viaSite && su.emailFrom) || undefined,
           to: email,
           subject: `You've been invited to join ${req.user.studio} on ${mailBrand(req) || 'OkDun'}`,
-          html: `<p>Hi ${displayName || email},</p><p>You've been invited to join <strong>${req.user.studio}</strong>.</p><p><a href="${link}">Accept invitation</a></p><p>This link expires in 7 days.</p>`,
+          html: `<p>Hi ${email},</p><p>You've been invited to join <strong>${req.user.studio}</strong>.</p><p><a href="${link}">Accept invitation</a></p><p>This link expires in 7 days.</p>`,
         });
       } catch {}
     }
@@ -628,7 +632,7 @@ module.exports = function(router, ctx) {
     for (const inv of all) {
       const full = await storage.get('team_invite', inv.id);
       if (full && full.data.status === 'pending') {
-        invites.push({ id: full.id, email: full.data.email, displayName: full.data.displayName, createdAt: full.data.createdAt, expiresAt: full.data.expiresAt });
+        invites.push({ id: full.id, email: full.data.email, createdAt: full.data.createdAt, expiresAt: full.data.expiresAt });
       }
     }
     res.json(invites);

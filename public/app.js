@@ -790,13 +790,13 @@
     // identity (display name + email) at the top of Account. prefs
     // route returns these for both user-level and client-level
     // accounts; falls back to session if prefs is missing them.
-    var idName = prefs.displayName;
+    var idName = prefs.name;   // THE NAME (lib/personName)
     var idEmail = prefs.email;
     if (!idName || !idEmail) {
       try {
         var ses = await platform.user.current();
         if (ses) {
-          idName = idName || ses.displayName || ses.username || ses.email || ses.slug;
+          idName = idName || ses.name || ses.username || ses.email || ses.slug;
           idEmail = idEmail || ses.email;
         }
       } catch (_) {}
@@ -1175,7 +1175,7 @@
       html += '<div class="stg-team-row" data-userid="' + m.id + '">' +
         '<div class="stg-team-avatar">' + window.platform.ui.profileIcon(m.profile_icon, 34) + '</div>' +   // THE ONE PROFILE ICON
         '<div class="stg-team-info">' +
-          '<div class="stg-team-name">' + esc(m.displayName || m.email) + '</div>' +
+          '<div class="stg-team-name">' + esc(m.name || m.email) + '</div>' +
           '<div class="stg-team-email">' + esc(m.email) + '</div>' +
         '</div>' +
         '<span class="stg-role-badge ' + roleBadgeClass(m.role) + '">' + m.role + '</span>';
@@ -1216,9 +1216,9 @@
     for (var i = 0; i < teamInvites.length; i++) {
       var inv = teamInvites[i];
       html += '<div class="stg-team-row">' +
-        '<div class="stg-team-avatar" style="opacity:0.5">' + esc((inv.displayName || inv.email).slice(0,2).toUpperCase()) + '</div>' +
+        '<div class="stg-team-avatar" style="opacity:0.5">' + esc(inv.email.slice(0,2).toUpperCase()) + '</div>' +
         '<div class="stg-team-info">' +
-          '<div class="stg-team-name">' + esc(inv.displayName || inv.email) + '</div>' +
+          '<div class="stg-team-name">' + esc(inv.email) + '</div>' +
           '<div class="stg-team-email">' + esc(inv.email) + ' <span class="stg-connect-badge pending">Pending</span></div>' +
         '</div>' +
         platform.ui.buttonHtml({ kind: 'outline', colour: 'danger', size: 'sm', text: 'Cancel', className: 'stg-team-action stg-team-remove', data: { action: 'cancel-invite', inviteid: inv.id } }) +
@@ -1327,10 +1327,10 @@
     if (invBtn) {
       invBtn.addEventListener('click', async function() {
         var got = await platform.ui.prompt({ title: 'Invite to your team', ok: 'Invite', fields: [
-          { name: 'email', type: 'email', label: 'Email address', required: true }, { name: 'name', label: 'Display name (optional)' }] });
+          { name: 'email', type: 'email', label: 'Email address', required: true }] });   // (no display name: Damon 2026-12-02, one name)
         if (!got || !got.email.includes('@')) return;
-        var email = got.email, name = got.name;
-        var r = await API.post('/team/invite', { email: email, displayName: name });
+        var email = got.email;
+        var r = await API.post('/team/invite', { email: email });
         if (r.ok) { toast('Invite sent'); loadTeam(); }
         else toast(r.error || 'Failed to invite');
       });
