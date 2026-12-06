@@ -840,7 +840,13 @@ module.exports = function(router, ctx) {
       // a 504 (2026-09-27). So the build runs DETACHED and the box is told to
       // come back: a long build is a state, not a failed request, and every
       // later box asking for the same pair finds the finished file.
-      const lock = file + '.lock';
+      const lock = file + '.lock', failed = file + '.failed';
+      // A FAILED BUILD IS AN ERROR, never another 202 (2026-12-06: hashoid sat 'preparing' 25-60 min on a fetch that
+      // could not succeed). The builder leaves its reason in `.failed`; the box gets it once, the marker goes, and the
+      // box's next try builds again.
+      const failure = () => { try { const why = fs.readFileSync(failed, 'utf8'); fs.rmSync(failed, { force: true }); return why || 'unknown'; } catch { return null; } };
+      let why = failure();
+      if (why) return res.error(500, 'Delta build failed: ' + why);
       let building = false;
       try { building = Date.now() - fs.statSync(lock).mtimeMs < 10 * 60 * 1000; } catch {}
       if (!building) {
@@ -855,10 +861,11 @@ module.exports = function(router, ctx) {
         let w = null, t = null;
         const has = () => { try { return fs.statSync(file).size > 0; } catch { return false; } };
         const end = (v) => { clearTimeout(t); try { w && w.close(); } catch {} resolve(v); };
-        try { w = fs.watch(DELTA_DIR, (ev, name) => { if (name === path.basename(file) && has()) end(true); }); } catch {}
+        try { w = fs.watch(DELTA_DIR, (ev, name) => { if (name === path.basename(file) && has()) end(true); else if (name === path.basename(failed) && fs.existsSync(failed)) end(false); }); } catch {}
         t = setTimeout(() => end(has()), 40000);
         if (has()) end(true);
       });
+      if (!ready && (why = failure())) return res.error(500, 'Delta build failed: ' + why);
       if (!ready) return res.status(202).json({ building: true, from, to, site, retryInMs: building ? 5000 : 15000 });
     }
     const st = fs.statSync(file);
