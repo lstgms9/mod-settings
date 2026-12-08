@@ -959,12 +959,35 @@ module.exports = function(router, ctx) {
     const box = boxFromToken(req);
     if (!box) return res.error(403, 'Box token required');
     const op = String((req.body || {}).op || '');
-    if (!/^(invoice|status|list|retry|refund|health)$/.test(op)) return res.error(400, 'unknown gpay op');
+    if (!/^(invoice|status|list|retry|refund|health|sweep)$/.test(op)) return res.error(400, 'unknown gpay op');
     try {
       const result = await require('./lib/keyop-ops.js').run(box, 'gpay.' + op, (req.body || {}).args);
       res.json({ ok: true, result: result === undefined ? null : result });
     } catch (e) {
       console.log('[gpay] ' + box + ' ' + op + ' FAIL ' + String(e.message || e).slice(0, 160));
+      res.json({ error: String(e.message || e).slice(0, 300) });
+    }
+  });
+
+  // POST /gpay-speed — GAMOID'S 10% GOES TO SPEED (Damon 2026-12-08: gamoid-pay forwards everything, keeps nothing). The
+  // wallet (same box, no vault pass of its own) asks THIS process for a receive invoice on Gamoid's Speed account; the vault
+  // makes it (keyop api.request speed — receive only: create / read / cancel a charge). Its handshake is
+  // GAMOID_PAY_LOCAL_KEY in dev's ~/.env, read fresh on each call.
+  router.post('/gpay-speed', async (req, res) => {
+    if (process.env.WORKER_MODE === '1' || process.env.WORKER_MODE === 'true') return res.error(404, 'Not available on workers');
+    let key = ''; try { key = (/^GAMOID_PAY_LOCAL_KEY='?([0-9a-f]{64})'?\s*$/m.exec(fs.readFileSync('/home/damon/.env', 'utf8')) || [])[1] || ''; } catch {}
+    const got = Buffer.from(String(req.headers['x-gpay-key'] || ''));
+    if (!key || got.length !== key.length || !crypto.timingSafeEqual(got, Buffer.from(key))) return res.error(403, 'gamoid-pay key required');
+    const speed = require(require('path').join(__dirname, '..', 'mod-billpay', 'lib', 'speed.js')), a = (req.body || {}).args || {}, op = String((req.body || {}).op || '');
+    try {
+      let p;
+      if (op === 'invoice') p = await speed.createCharge({ amountSats: a.sats, internalId: 'gpay:' + String(a.ref || '').slice(0, 80), description: String(a.memo || 'Gamoid share').slice(0, 200), expiresIn: 3600 });
+      else if (op === 'get' || op === 'cancel') { if (!/^[A-Za-z0-9_]{1,80}$/.test(String(a.id || ''))) return res.error(400, 'bad id'); p = await (op === 'get' ? speed.getCharge(a.id) : speed.cancelCharge(a.id)); }
+      else return res.error(400, 'unknown op');
+      const x = speed.extractInvoice(p);
+      res.json({ ok: true, result: { id: x.providerChargeId, bolt11: x.bolt11, status: x.status, amount: Number(p.amount), expiresAt: x.expiresAt } });
+    } catch (e) {
+      console.log('[gpay-speed] ' + op + ' FAIL ' + String(e.message || e).slice(0, 160));
       res.json({ error: String(e.message || e).slice(0, 300) });
     }
   });
