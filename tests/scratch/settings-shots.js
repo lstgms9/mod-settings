@@ -17,7 +17,7 @@ const env = fs.readFileSync('/home/damon/.env', 'utf8'), v = (k) => (new RegExp(
     const p = await ctx.newPage();
     await p.goto('https://gamoid.io/'); await p.waitForFunction(() => window.platform && platform.ui && platform.ui.botFetch, null, { timeout: 30000 });
     await p.evaluate(([e, pw]) => platform.ui.botFetch('/api/auth/client-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: e, password: pw }) }), [v('BLOCKHEAD_LOGIN_EMAIL'), v('BLOCKHEAD_LOGIN_PASS')]);
-    await ctx.route('**/*', (r) => r.request().method() === 'GET' ? r.continue() : r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }));   // no writes after sign-in
+    await ctx.route('**/*', (r) => r.request().method() === 'GET' ? r.fallback() : r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }));   // no writes after sign-in
     await p.goto('https://gamoid.io/settings', { waitUntil: 'load' });
     await p.waitForSelector('.stg-nav-item', { timeout: 30000 });
     for (const sec of ['account', 'privacy', 'backups']) {

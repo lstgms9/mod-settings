@@ -301,7 +301,6 @@
             <div class="stg-tfa-secret" id="tfaSecret"></div>
             <div class="stg-tfa-note stg-tfa-gap">Enter the 6-digit code from your app to verify:</div>
             <div class="stg-tfa-code-row" id="totpCodeRow"></div>
-            <button type="button" class="pui-b pui-b-filled pui-c-orange" id="totpVerifyBtn"><span class="pui-b-t">Verify &amp; Enable</span></button>
           </div>
           <!-- Email setup -->
           <div class="stg-tfa-setup" id="setup-email">
@@ -312,10 +311,14 @@
             <div id="emailCodeArea" style="display:none;">
               <div class="stg-tfa-note stg-tfa-ok">Code sent! Check your inbox.</div>
               <div class="stg-tfa-code-row" id="emailCodeRow"></div>
-              <button type="button" class="pui-b pui-b-filled pui-c-orange" id="emailVerifyBtn"><span class="pui-b-t">Verify &amp; Enable</span></button>
             </div>
           </div>
-          <button type="button" class="pui-b pui-b-outline pui-c-dark stg-tfa-cancel" id="tfaCancelBtn"><span class="pui-b-t">Cancel</span></button>
+          <!-- the step's two buttons, ONE centred pair (Damon 12-14): Verify & Enable (the main one, shown once its code can be typed) + Cancel -->
+          <div class="stg-tfa-acts">
+            <button type="button" class="pui-b pui-b-filled pui-c-orange" id="totpVerifyBtn"><span class="pui-b-t">Verify &amp; Enable</span></button>
+            <button type="button" class="pui-b pui-b-filled pui-c-orange" id="emailVerifyBtn"><span class="pui-b-t">Verify &amp; Enable</span></button>
+            <button type="button" class="pui-b pui-b-outline pui-c-dark stg-tfa-cancel" id="tfaCancelBtn"><span class="pui-b-t">Cancel</span></button>
+          </div>
         </div>
       </div>
 

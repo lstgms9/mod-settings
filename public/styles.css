@@ -715,8 +715,10 @@ html.gmob #settings-app { --pui-pri-fs: calc(18 * var(--u)); --pui-pri-fs-wide: 
 .stg-section input, .stg-section textarea, .stg-section select, .stg-mono-cyan { -webkit-user-select: text; user-select: text; }
 .stg-section .stg-tfa-secret { -webkit-user-select: all; user-select: all; }
 .stg-tfa-method { cursor: pointer; touch-action: manipulation; }
-.stg-tfa-cancel { display: block; margin: calc(16 * var(--u, 1px)) auto 0; width: auto; padding: calc(8 * var(--u, 1px)) calc(22 * var(--u, 1px)); }
-#totpVerifyBtn, #emailVerifyBtn { display: block; margin: calc(16 * var(--u, 1px)) auto 0; width: auto; }   /* centred like everything above it (Damon 12-14: it sat alone on the left) */
+/* the step's buttons: Verify & Enable + Cancel, one centred pair (Damon 12-14); each Verify shows only on its own step, once its code can be typed */
+.stg-tfa-acts { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: calc(12 * var(--u, 1px)); margin-top: calc(18 * var(--u, 1px)); }
+.stg-tfa-acts .pui-b { width: auto; }
+.stg-tfa-panel:not(:has(#setup-totp.visible)) #totpVerifyBtn, .stg-tfa-panel:not(:has(#setup-email.visible #emailCodeArea[style*="block"])) #emailVerifyBtn { display: none; }
 /* ONE TEXT SIZE, ONE TITLE SIZE in Settings on a phone (Damon 2026-10-18): every piece of body text is --stg-text and
    every section title (MEDIA BACKUP, TWO-FACTOR AUTHENTICATION…) is --stg-title — each 2px bigger than before. Buttons
    keep their own size. The next tweak is one value here. */
