@@ -811,8 +811,7 @@
       })());
       if (unVal) {
         // the handle, read-only: it never changes (Damon 2026-10-21)
-        if (unEl.tagName === 'INPUT') unEl.value = unVal;
-        else unEl.textContent = unVal;
+        unEl.textContent = unVal;
         unEl.dataset.original = unVal;
       }
     }
