@@ -20,7 +20,7 @@ const env = fs.readFileSync('/home/damon/.env', 'utf8'), v = (k) => (new RegExp(
     await ctx.route('**/*', (r) => r.request().method() === 'GET' ? r.fallback() : r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }));   // no writes after sign-in
     await p.goto('https://gamoid.io/settings', { waitUntil: 'load' });
     await p.waitForSelector('.stg-nav-item', { timeout: 30000 });
-    for (const sec of ['account', 'privacy', 'backups']) {
+    for (const sec of ['account', 'backups', 'privacy']) {
       await p.evaluate((s) => { const n = document.querySelector('.stg-nav-item[data-section="' + s + '"]'); n && n.click(); }, sec);
       await p.waitForFunction((s) => { const el = document.querySelector('#sec-' + s); return el && el.classList.contains('active') && el.getBoundingClientRect().height > 50; }, sec === 'account' ? 'danger' : sec, { timeout: 15000 });
       await p.evaluate(() => document.fonts.ready);
