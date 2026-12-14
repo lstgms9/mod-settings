@@ -837,7 +837,7 @@
     if (recEl && idEmail) recEl.value = idEmail;
     // A recovery address that IS the email above says nothing — only show it when the Email row is a different
     // address (a studio mailbox); otherwise the page showed the same address twice (Damon 2026-10-15)
-    try { if (recEl && emailEl && recEl.value && recEl.value.toLowerCase() === String(emailEl.textContent || '').trim().toLowerCase()) recEl.closest('label').remove(); } catch (_) {}
+    try { if (recEl && emailEl && recEl.value && recEl.value.toLowerCase() === String(emailEl.textContent || '').trim().toLowerCase()) recEl.remove(); } catch (_) {}   // the box itself (12-14: it left its <label>, so closest('label') was null and the same address showed twice)
 
     // STUDIO row — only rendered for studio-tier viewers. Slug is locked
     // (website subdomain + mailbox local-part keyed off it); name is the
