@@ -282,41 +282,35 @@
           <div class="pui-switch-wrap"><div class="pui-switch" id="tfaToggle" data-key="tfa"></div><span class="pui-switch-label" id="tfaLabel">OFF</span></div>
         </div>
         <div class="stg-tfa-panel" id="tfaPanel">
-          <div style="font-size:calc(14 * var(--u, 1px));color:var(--text);font-weight:600;margin-bottom:calc(12 * var(--u, 1px));">Choose your 2FA method:</div>
-          <button type="button" class="pui-b pui-b-box pui-c-orange stg-tfa-method" id="tfa-totp" data-method="totp">
+          <div class="stg-label stg-tfa-ask">Choose your 2FA method:</div>
+          <button type="button" class="pui-b pui-b-row stg-tfa-method" id="tfa-totp" data-method="totp">
             <div class="stg-tfa-method-icon"><svg class="pui-ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5 7V5a3 3 0 016 0v2"/></svg></div>
-            <div style="flex:1">
-              <div class="stg-tfa-method-name">Authenticator App</div>
-              <div class="stg-tfa-method-desc">Use Google Authenticator, Authy, or any TOTP app. Scan a QR code, then enter 6-digit codes on login.</div>
-            </div>
+            <span class="pui-b-row-t"><b>Authenticator App</b><span>Use Google Authenticator, Authy, or any TOTP app. Scan a QR code, then enter 6-digit codes on login.</span></span>
             <div class="stg-tfa-radio"></div>
           </button>
-          <button type="button" class="pui-b pui-b-box pui-c-orange stg-tfa-method" id="tfa-email" data-method="email">
+          <button type="button" class="pui-b pui-b-row stg-tfa-method" id="tfa-email" data-method="email">
             <div class="stg-tfa-method-icon"><svg class="pui-ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1"/><path d="M2.5 4.5L8 9l5.5-4.5"/></svg></div>
-            <div style="flex:1">
-              <div class="stg-tfa-method-name">Email Code</div>
-              <div class="stg-tfa-method-desc">We'll send a 6-digit code to your email each time you log in.</div>
-            </div>
+            <span class="pui-b-row-t"><b>Email Code</b><span>We'll send a 6-digit code to your email each time you log in.</span></span>
             <div class="stg-tfa-radio"></div>
           </button>
           <!-- TOTP setup -->
           <div class="stg-tfa-setup" id="setup-totp">
-            <div style="text-align:center;font-size:calc(14 * var(--u, 1px));color:var(--text-dim);margin-bottom:calc(16 * var(--u, 1px));">Scan this QR code with your authenticator app:</div>
+            <div class="stg-tfa-note">Scan this QR code with your authenticator app:</div>
             <div class="stg-tfa-qr" id="tfaQr"></div>
-            <div style="text-align:center;font-size:calc(14 * var(--u, 1px));color:var(--text-dim);margin-bottom:calc(8 * var(--u, 1px));">Or enter this key manually:</div>
+            <div class="stg-tfa-note">Or enter this key manually:</div>
             <div class="stg-tfa-secret" id="tfaSecret"></div>
-            <div style="text-align:center;font-size:calc(14 * var(--u, 1px));color:var(--text-dim);margin-bottom:calc(8 * var(--u, 1px));margin-top:calc(20 * var(--u, 1px));">Enter the 6-digit code from your app to verify:</div>
+            <div class="stg-tfa-note stg-tfa-gap">Enter the 6-digit code from your app to verify:</div>
             <div class="stg-tfa-code-row" id="totpCodeRow"></div>
             <button type="button" class="pui-b pui-b-filled pui-c-orange" id="totpVerifyBtn"><span class="pui-b-t">Verify &amp; Enable</span></button>
           </div>
           <!-- Email setup -->
           <div class="stg-tfa-setup" id="setup-email">
-            <div style="text-align:center;font-size:calc(14 * var(--u, 1px));color:var(--text-dim);margin-bottom:calc(12 * var(--u, 1px));">We'll send a test code to your email to verify it works.</div>
+            <div class="stg-tfa-note">We'll send a test code to your email to verify it works.</div>
             <div style="text-align:center;margin-bottom:calc(16 * var(--u, 1px));">
               <button type="button" class="pui-b pui-b-filled pui-c-orange" id="sendEmailCodeBtn"><span class="pui-b-t">Send Test Code</span></button>
             </div>
             <div id="emailCodeArea" style="display:none;">
-              <div style="text-align:center;font-size:calc(14 * var(--u, 1px));color:#39ff7f;margin-bottom:calc(12 * var(--u, 1px));">Code sent! Check your inbox.</div>
+              <div class="stg-tfa-note stg-tfa-ok">Code sent! Check your inbox.</div>
               <div class="stg-tfa-code-row" id="emailCodeRow"></div>
               <button type="button" class="pui-b pui-b-filled pui-c-orange" id="emailVerifyBtn"><span class="pui-b-t">Verify &amp; Enable</span></button>
             </div>

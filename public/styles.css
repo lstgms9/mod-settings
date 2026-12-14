@@ -113,7 +113,7 @@ html.gmob #settings-app { --pui-pri-fs: calc(18 * var(--u)); --pui-pri-fs-wide: 
 
 /* ── Rows ────────────────────────────────────── */
 .stg-row {
-  display: flex; align-items: center; justify-content: space-between;
+  display: flex; align-items: center; justify-content: space-between; min-height: calc(40 * var(--u, 1px));
   padding: calc(10 * var(--u, 1px)) 0; border-bottom: calc(1 * var(--u, 1px)) solid rgba(255,255,255,0.04); gap: calc(14 * var(--u, 1px));
 }
 .stg-row:last-child { border-bottom: none; padding-bottom: 0; }
@@ -277,9 +277,6 @@ html.gmob #settings-app { --pui-pri-fs: calc(18 * var(--u)); --pui-pri-fs-wide: 
 /* ── Avatar: THE picker (ui.avatarPicker) in its own outlined box ── */
 .stg-avatar-box {
   width: 100%;
-  border: calc(1 * var(--u, 1px)) solid var(--border);
-  border-radius: calc(8 * var(--u, 1px));
-  background: var(--bg);
   display: block;
 }
 
@@ -296,31 +293,20 @@ html.gmob #settings-app { --pui-pri-fs: calc(18 * var(--u)); --pui-pri-fs-wide: 
 .stg-font-name { font-size: calc(14 * var(--u, 1px)); font-family: var(--font-mono); color: var(--text-dim); }
 
 /* ── 2FA panel ───────────────────────────────── */
-.stg-tfa-panel {
-  background: var(--bg); border: calc(1 * var(--u, 1px)) solid var(--border); border-radius: calc(8 * var(--u, 1px));
-  padding: calc(18 * var(--u, 1px)); margin-top: calc(12 * var(--u, 1px)); display: none;
-}
+.stg-tfa-panel { margin-top: calc(14 * var(--u, 1px)); display: none; }   /* on the card's own left edge, no box in a box (Damon 12-14) */
 .stg-tfa-panel.visible { display: block; }
-/* THE 2FA CHOICES ARE BUTTONS (Damon 2026-10-22: too dark to read before one is picked): each is the shared SECONDARY
-   pui button (its line + bright text); the ring on the right is clearly visible, and a pick turns it green with a ✓ */
-.stg-tfa-method {
-  display: flex; align-items: flex-start; gap: calc(14 * var(--u, 1px)); padding: calc(14 * var(--u, 1px)); width: 100%;
-  text-align: left; border-radius: calc(8 * var(--u, 1px)); margin-bottom: calc(8 * var(--u, 1px)); cursor: pointer; transition: border-color 0.2s;
-}
+/* THE 2FA CHOICES ARE BUTTONS (Damon 2026-10-22: too dark to read before one is picked): ui.v1's boxed choice row (pui-b-row:
+   icon, name over its line, the mark right; Damon 12-14: the old square-icon button crushed them); a pick turns the ring green with a ✓ */
+.stg-tfa-method { align-items: center; }
 .stg-tfa-method.selected { border-color: #39ff7f !important; }
-/* the method rows are pui-b buttons: free them of the button's fixed height and tight line so the name and its line breathe (Damon 12-14 shot: the name sat on the top edge, touching its line) */
-.pui-b.stg-tfa-method { height: auto; min-height: 0; align-items: center; padding: calc(16 * var(--u, 1px)) calc(18 * var(--u, 1px)); line-height: 1.4; }
-.stg-tfa-method .stg-tfa-method-name { line-height: 1.3; margin-bottom: calc(6 * var(--u, 1px)); }
 .stg-tfa-method-icon {
   font-size: calc(24 * var(--u, 1px)); width: calc(40 * var(--u, 1px)); height: calc(40 * var(--u, 1px)); display: flex; align-items: center;
   justify-content: center; background: var(--bg); border-radius: calc(8 * var(--u, 1px)); flex-shrink: 0;
 }
-.stg-tfa-method-name { font-size: calc(14 * var(--u, 1px)); font-weight: 700; color: var(--text); }
-.stg-tfa-method-desc { font-size: calc(14 * var(--u, 1px)); font-weight: 400; color: #c8c8dc; margin-top: calc(3 * var(--u, 1px)); line-height: 1.5; }
-/* the method's name is the button's label (Bungee, as every button — Damon 2026-10-30); its description stays reading text */
-.stg-tfa-method-desc { font-family: 'DM Sans', system-ui, sans-serif; letter-spacing: 0; text-transform: none; }
-/* a phone: room for 'AUTHENTICATOR' in Bungee beside its radio (nothing smaller, only tighter) */
-@media (max-width: 760px) { .stg-tfa-method { gap: 10px; padding: 12px; } .stg-tfa-method-icon { width: 30px; } .stg-tfa-method > div[style*="flex:1"] { min-width: 0; } }
+.stg-tfa-ask { margin-bottom: calc(2 * var(--u, 1px)); }
+.stg-tfa-note { text-align: center; font-size: calc(16 * var(--u, 1px)); color: var(--text-dim); margin-bottom: calc(12 * var(--u, 1px)); }
+.stg-tfa-note.stg-tfa-ok { color: #39ff7f; }
+.stg-tfa-note.stg-tfa-gap { margin-top: calc(20 * var(--u, 1px)); }
 .stg-tfa-radio {
   width: calc(26 * var(--u, 1px)); height: calc(26 * var(--u, 1px)); border: calc(2 * var(--u, 1px)) solid #a0a0bc; border-radius: 50%;
   margin-left: auto; flex-shrink: 0; position: relative; display: flex; align-items: center; justify-content: center; transition: all 0.2s;
@@ -671,8 +657,6 @@ html.gmob #settings-app { --pui-pri-fs: calc(18 * var(--u)); --pui-pri-fs-wide: 
 :where(#settings-app) select, :where(#settings-app) textarea { font-size: calc(14 * var(--u, 1px)); }
 
 /* simple Backups (gamoid v1): two big rows — a switch and Download now */
-#bkSimple .bk-simple-row { padding: calc(16 * var(--u, 1px)) 0; }
-#bkSimple .bk-simple-label { font-size: calc(17 * var(--u, 1px)); }
 #bkSimple .pui-switch { width: calc(52 * var(--u, 1px)); height: calc(28 * var(--u, 1px)); border-radius: calc(14 * var(--u, 1px)); }
 #bkSimple .pui-switch::after { width: calc(22 * var(--u, 1px)); height: calc(22 * var(--u, 1px)); }
 #bkSimple .pui-switch.on::after { left: calc(26 * var(--u, 1px)); }
@@ -732,6 +716,7 @@ html.gmob #settings-app { --pui-pri-fs: calc(18 * var(--u)); --pui-pri-fs-wide: 
 .stg-section .stg-tfa-secret { -webkit-user-select: all; user-select: all; }
 .stg-tfa-method { cursor: pointer; touch-action: manipulation; }
 .stg-tfa-cancel { display: block; margin: calc(16 * var(--u, 1px)) auto 0; width: auto; padding: calc(8 * var(--u, 1px)) calc(22 * var(--u, 1px)); }
+#totpVerifyBtn, #emailVerifyBtn { display: block; margin: calc(16 * var(--u, 1px)) auto 0; width: auto; }   /* centred like everything above it (Damon 12-14: it sat alone on the left) */
 /* ONE TEXT SIZE, ONE TITLE SIZE in Settings on a phone (Damon 2026-10-18): every piece of body text is --stg-text and
    every section title (MEDIA BACKUP, TWO-FACTOR AUTHENTICATION…) is --stg-title — each 2px bigger than before. Buttons
    keep their own size. The next tweak is one value here. */
@@ -739,7 +724,7 @@ html.gmob #settings-app { --pui-pri-fs: calc(18 * var(--u)); --pui-pri-fs-wide: 
   #settings-app { --stg-text: calc(18 * var(--u, 1px)); --stg-title: calc(18 * var(--u, 1px)); }
   #settings-app .stg-label, #settings-app .stg-sublabel, #settings-app .stg-section-desc, #settings-app .pui-switch-label,
   #settings-app .stg-acct-pair > label, #settings-app .stg-acct-email, #settings-app .stg-acct-static, #settings-app .stg-input,
-  #settings-app .stg-tfa-method-name, #settings-app .stg-tfa-method-desc, #settings-app .stg-ai-name, #settings-app .stg-ai-provider,
+  #settings-app .stg-tfa-method .pui-b-row-t span, #settings-app .stg-tfa-note, #settings-app .stg-ai-name, #settings-app .stg-ai-provider,
   #settings-app .stg-section p, #settings-app .stg-section li,
   #settings-app .stg-section div[style*="font-size"], #settings-app .stg-section span[style*="font-size"] { font-size: var(--stg-text) !important; }
   #settings-app .stg-group-label { font-size: var(--stg-title) !important; }
@@ -762,7 +747,7 @@ html.pui-framed .stg-main, .pui-inpop .stg-main { overflow: visible; }
   #settings-app .stg-acct-head { margin-bottom: calc(8 * var(--u, 1px)); gap: calc(8 * var(--u, 1px)); }
   #settings-app .stg-acct-duet { gap: calc(8 * var(--u, 1px)); margin-bottom: calc(8 * var(--u, 1px)); }
   #settings-app .stg-acct-box { padding: calc(10 * var(--u, 1px)) calc(12 * var(--u, 1px)); gap: calc(6 * var(--u, 1px)); }
-  #settings-app .stg-acct-avatar .stg-avatar-box { min-height: 0; flex: none; border: 0; background: none; }
+  #settings-app .stg-acct-avatar .stg-avatar-box { min-height: 0; flex: none; }
   #settings-app .stg-acct-details { gap: calc(6 * var(--u, 1px)); }
   #settings-app .stg-acct-pair { gap: calc(6 * var(--u, 1px)); }
   #settings-app .stg-acct-pair > label { gap: calc(2 * var(--u, 1px)); }
@@ -770,8 +755,6 @@ html.pui-framed .stg-main, .pui-inpop .stg-main { overflow: visible; }
   #settings-app .stg-acct-save { margin-top: calc(2 * var(--u, 1px)); }
   #settings-app .stg-group { padding: calc(10 * var(--u, 1px)) calc(12 * var(--u, 1px)); margin-bottom: calc(8 * var(--u, 1px)); }
   #settings-app .stg-group-label { margin-bottom: calc(6 * var(--u, 1px)); }
-  #settings-app .stg-danger-group .stg-row { flex-direction: row; align-items: center; gap: calc(10 * var(--u, 1px)); }
-  #settings-app .stg-danger-group .stg-btn-danger { flex: none; }
   /* the picker laid out as the sign-up form's (picture left, ‹ › Change right, colours under), Save under it */
   /* picture left; ‹ › Change on one row with SAVE under it, beside the picture; the colours below both */
   #settings-app .pap-settings .pap-card { display: grid; grid-template-columns: auto minmax(0, auto); grid-template-areas: "pic btns" "pic save" "cols cols" "sic sic" "err err";
@@ -783,16 +766,8 @@ html.pui-framed .stg-main, .pui-inpop .stg-main { overflow: visible; }
   #settings-app .pap-settings .pap-save { grid-area: save; width: 100%; max-width: none; margin: 0; }
   #settings-app .pap-settings .pap-err { grid-area: err; }
   #settings-app .pap-settings .pap-studio-ic { grid-area: sic; justify-self: center; }   /* Use my studio icon: its own row under the colours */
-  /* the danger zone as one block: 'Delete account' | the button, the warning under both */
-  /* the danger zone as one block: DANGER ZONE | the button on one row, 'Delete account' and its warning under */
-  #settings-app .stg-danger-group { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: calc(10 * var(--u, 1px)); row-gap: calc(2 * var(--u, 1px)); align-items: center; }
-  #settings-app .stg-danger-group .stg-group-label { grid-column: 1; grid-row: 1; margin: 0; }
-  #settings-app .stg-danger-group .stg-row, #settings-app .stg-danger-group .stg-row > div:first-child { display: contents; }
-  #settings-app .stg-danger-group .stg-btn-danger { grid-column: 2; grid-row: 1; }
-  #settings-app .stg-danger-group .stg-label { grid-column: 1 / -1; grid-row: 2; margin-top: calc(4 * var(--u, 1px)); }
-  #settings-app .stg-danger-group .stg-sublabel { grid-column: 1 / -1; grid-row: 3; margin: 0; }
   #settings-app .stg-inbox { padding: calc(8 * var(--u, 1px)) calc(12 * var(--u, 1px)); min-height: calc(46 * var(--u, 1px)); }
-  #settings-app .stg-section-desc { margin-bottom: 0; }
+  #settings-app .stg-section-desc { margin-bottom: calc(8 * var(--u, 1px)); }
 }
 
 /* Account: the heading left, its short line right, one row (Damon 2026-10-19) */
@@ -828,9 +803,6 @@ html.pui-framed .stg-main, .pui-inpop .stg-main { overflow: visible; }
 .stg-plan-note:empty { display: none; }
 .stg-acct-username-hint:empty { display: none; }
 #settings-app .stg-danger-group .stg-group-label { color: var(--red, #ff3997); white-space: nowrap; }
-@media (max-width: 760px) {   /* DANGER ZONE and its button fit one row in the pop-up's narrower page */
-  #settings-app .stg-danger-group .stg-group-label { letter-spacing: calc(.5 * var(--u, 1px)); }
-}
 @media (max-width: 760px) {   /* the last few rows of air, so Account fits a 414x896 phone in the pop-up */
   #settings-app .stg-sidebar { padding: calc(8 * var(--u, 1px)) 0 calc(2 * var(--u, 1px)); }
   #settings-app .stg-sidebar-title { margin-bottom: calc(4 * var(--u, 1px)); }
@@ -846,7 +818,7 @@ html.pui-framed .stg-main, .pui-inpop .stg-main { overflow: visible; }
 .stg-plan-btn { margin-left: auto; }
 
 /* the sign-in email: plain orange text on its own line (no box) */
-.stg-acct-email-line { padding: calc(4 * var(--u, 1px)) calc(2 * var(--u, 1px)); font-size: calc(16 * var(--u, 1px)); overflow-wrap: anywhere; background: none; border: 0; border-radius: 0; min-height: 0; }   /* NO box: boxes are for what you can edit */
+.stg-acct-email-line { padding: calc(4 * var(--u, 1px)) 0; font-size: calc(16 * var(--u, 1px)); overflow-wrap: anywhere; background: none; border: 0; border-radius: 0; min-height: 0; }   /* NO box: boxes are for what you can edit */
 @media (max-width: 760px) { #settings-app .stg-acct-email-line { font-size: var(--stg-text, calc(18 * var(--u, 1px))) !important; } }
 
 /* THE TWO BUTTON STYLES on gamoid (config.ui.cardLine; Damon 2026-10-20 button sweep — hashoid keeps its own look):
