@@ -16,7 +16,7 @@ const env = fs.readFileSync('/home/damon/.env', 'utf8'), v = (k) => (new RegExp(
     if (process.env.LOCAL) await ctx.route(/\/_m\/settings\/(styles\.css|index\.html|app\.js)/, (r) => { const f = path.join(__dirname, '..', '..', 'public', /(styles\.css|index\.html|app\.js)/.exec(r.request().url())[1]); return r.fulfill({ status: 200, contentType: /css$/.test(f) ? 'text/css' : /js$/.test(f) ? 'application/javascript' : 'text/html', body: fs.readFileSync(f) }); });   // this tree's files
     const p = await ctx.newPage();
     await p.goto('https://gamoid.io/'); await p.waitForFunction(() => window.platform && platform.ui && platform.ui.botFetch, null, { timeout: 30000 });
-    await p.evaluate(([e, pw]) => platform.ui.botFetch('/api/auth/client-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: e, password: pw }) }), [v('BLOCKHEAD_LOGIN_EMAIL'), v('BLOCKHEAD_LOGIN_PASS')]);
+    await require('/home/damon/platform/admin/test-lib/bot-login').botSignIn(p.request, new URL(p.url()).origin);
     await ctx.route('**/*', (r) => r.request().method() === 'GET' ? r.fallback() : r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }));   // no writes after sign-in
     await p.goto('https://gamoid.io/settings', { waitUntil: 'load' });
     await p.waitForSelector('.stg-nav-item', { timeout: 30000 });

@@ -8,7 +8,7 @@ const PUB = '/home/damon/platform/modules/mod-settings/public';
   await ctx.route(/\/_m\/settings\/(styles\.css|index\.html|app\.js)/, (r) => { const f = path.join(PUB, /(styles\.css|index\.html|app\.js)/.exec(r.request().url())[1]); return r.fulfill({ status: 200, contentType: /css$/.test(f) ? 'text/css' : /js$/.test(f) ? 'application/javascript' : 'text/html', body: fs.readFileSync(f) }); });
   const p = await ctx.newPage(); p.on('request', (q) => { if (/settings/.test(q.url())) console.log('REQ', q.url().slice(0, 140)); });
   await p.goto('https://gamoid.io/'); await p.waitForFunction(() => window.platform && platform.ui && platform.ui.botFetch);
-  await p.evaluate(([e, pw]) => platform.ui.botFetch('/api/auth/client-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: e, password: pw }) }), [v('BLOCKHEAD_LOGIN_EMAIL'), v('BLOCKHEAD_LOGIN_PASS')]);
+  await require('/home/damon/platform/admin/test-lib/bot-login').botSignIn(p.request, new URL(p.url()).origin);
   await ctx.route('**/*', (r) => r.request().method() === 'GET' ? r.fallback() : r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }));
   await p.goto('https://gamoid.io/settings'); await p.waitForSelector('.stg-nav-item');
   await p.click('.stg-nav-item[data-section="privacy"]'); await p.click('#tfaToggle'); await p.click('#tfa-email'); await p.click('#sendEmailCodeBtn'); await p.waitForSelector('#emailVerifyBtn', { state: 'visible' });
