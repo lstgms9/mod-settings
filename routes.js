@@ -738,18 +738,14 @@ module.exports = function(router, ctx) {
 
   // Box identity comes from the per-box token (RELEASE_TOKENS='w1:<hex>,…' in
   // ~/.env) — a box can only ever claim to be itself.
+  // pairs, not a map: while tokens are being replaced a box is listed twice, old and new (scripts/rotate-keys.sh)
   function releaseTokens() {
-    const out = {};
-    for (const pair of String(process.env.RELEASE_TOKENS || '').split(',')) {
-      const i = pair.indexOf(':');
-      if (i > 0) out[pair.slice(0, i).trim()] = pair.slice(i + 1).trim();
-    }
-    return out;
+    return String(process.env.RELEASE_TOKENS || '').split(',').map((p) => { const i = p.indexOf(':'); return i > 0 ? [p.slice(0, i).trim(), p.slice(i + 1).trim()] : null; }).filter(Boolean);
   }
   function boxFromToken(req) {
     const tok = String((req.headers && req.headers['x-release-token']) || (req.query && req.query.token) || '');
     if (!tok) return null;
-    for (const [name, t] of Object.entries(releaseTokens())) {
+    for (const [name, t] of releaseTokens()) {
       try {
         // an entry may hold the token's sha256 instead of the token (dev keeps only hashes — PROD-PRIVACY-PLAN)
         const hashed = /^sha256=[0-9a-f]{64}$/.test(t);
