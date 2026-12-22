@@ -736,24 +736,14 @@ module.exports = function(router, ctx) {
   const REL_DIR = '/home/damon/platform/.releases';
   const BOXES_FILE = '/home/damon/platform/.runtime/release-boxes.json';
 
-  // Box identity comes from the per-box token (RELEASE_TOKENS='w1:<hex>,…' in
-  // ~/.env) — a box can only ever claim to be itself.
-  // pairs, not a map: while tokens are being replaced a box is listed twice, old and new (scripts/rotate-keys.sh)
-  function releaseTokens() {
-    return String(process.env.RELEASE_TOKENS || '').split(',').map((p) => { const i = p.indexOf(':'); return i > 0 ? [p.slice(0, i).trim(), p.slice(i + 1).trim()] : null; }).filter(Boolean);
-  }
+  // Box identity = the per-box pass; a box can only ever claim to be itself. THE check is okdunio's (lib/devmail boxOf),
+  // which also notes when each pass was last used.
+  let _devmail;
   function boxFromToken(req) {
     const tok = String((req.headers && req.headers['x-release-token']) || (req.query && req.query.token) || '');
     if (!tok) return null;
-    for (const [name, t] of releaseTokens()) {
-      try {
-        // an entry may hold the token's sha256 instead of the token (dev keeps only hashes — PROD-PRIVACY-PLAN)
-        const hashed = /^sha256=[0-9a-f]{64}$/.test(t);
-        const a = Buffer.from(hashed ? 'sha256=' + crypto.createHash('sha256').update(tok).digest('hex') : tok), b = Buffer.from(t);
-        if (a.length === b.length && crypto.timingSafeEqual(a, b)) return name;
-      } catch {}
-    }
-    return null;
+    if (!_devmail) { try { _devmail = require.main.require('./lib/devmail'); if (!_devmail.boxOf) throw 0; } catch (e) { _devmail = require(path.join(__dirname, '../../../okdunio/lib/devmail')); } }
+    return _devmail.boxOf({ headers: { 'x-release-token': tok } });
   }
   // Release admins: TWO doors, one bar — the platform ADMIN role (admin is a
   // DATA flag, records.data.role='admin', which auth.js builds the session
