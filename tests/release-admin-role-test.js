@@ -26,7 +26,7 @@ const { harness } = require('/home/damon/platform/admin/test-lib/harness');
 
 const SITE = process.env.HSITE || 'https://dev.hashoid.io';
 const GATE = process.env.HGATE || 'bt192';
-const ADMIN = { email: 'relpanel-admin@hashoid.test', password: 'RelPanel9!Admin' };
+const ADMIN = { email: 'relpanel-admin@hashoid.test', password: '' };
 const HOST = new URL(SITE).hostname;
 
 function setCookies(res) {
