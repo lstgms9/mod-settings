@@ -234,6 +234,7 @@ module.exports = function(router, ctx) {
 
   router.post('/ai-accounts/:provider/connect', async (req, res) => {
     if (!req.user) return res.error(401, 'Not logged in');
+    if (!req.user.ai) return require.main.require('./lib/aiMay').refuse(res);   // our team and the invited (Damon 2026-12-23)
     if (!canManageAI(req)) return res.error(403, 'Only the studio owner/admin can connect AI accounts');
     try {
       const { sid } = aiAuth.startConnect({ base: aiBase(req), studio: req.user.studio, provider: req.params.provider });
@@ -253,6 +254,7 @@ module.exports = function(router, ctx) {
   // then store it encrypted like any other connection.
   router.post('/ai-accounts/grok/key', async (req, res) => {
     if (!req.user) return res.error(401, 'Not logged in');
+    if (!req.user.ai) return require.main.require('./lib/aiMay').refuse(res);   // our team and the invited (Damon 2026-12-23)
     if (!canManageAI(req)) return res.error(403, 'Only the studio owner/admin can connect AI accounts');
     const key = String((req.body || {}).key || '').trim();
     const v = await aiAuth.validateGrokKey(key);
