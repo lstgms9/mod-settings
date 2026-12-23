@@ -945,7 +945,7 @@ module.exports = function(router, ctx) {
     const box = boxFromToken(req);
     if (!box) return res.error(403, 'Box token required');
     const op = String((req.body || {}).op || '');
-    if (!/^(invoice|status|list|retry|refund|health|sweep)$/.test(op)) return res.error(400, 'unknown gpay op');
+    if (!/^(invoice|status|list|retry|health|sweep)$/.test(op)) return res.error(400, 'unknown gpay op');
     try {
       const result = await require('./lib/keyop-ops.js').run(box, 'gpay.' + op, (req.body || {}).args);
       res.json({ ok: true, result: result === undefined ? null : result });
