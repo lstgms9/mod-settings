@@ -1466,7 +1466,7 @@
     return tiers.some(function (t) { return t.userTier === 'studio' && (t.form || []).indexOf('studioSlug') !== -1; });
   }
   // AI BUILD BY INVITE (Damon 12-23: no plan or price anywhere for now; config.signup.studioAiCodesOnly): the button at the top right says
-  // 'AI Builder' on an account that has it (a tap: it is on, and until when), and 'Have a code?' on any other (THE invite pop-up). Who has it
+  // 'AI Builder' on an account that has it (a tap: it is on), and 'Have a code?' on any other (THE invite pop-up). Who has it
   // is what the server gave this page: its Build section whole (user.build / the team), or nav-less
   var _planCfg = null, _byInvite = null;   // the account's plan status once drawn
   async function renderPlanLine() {
@@ -1475,7 +1475,7 @@
       if (_planCfg.studioAiCodesOnly !== true) return;
       var st = await planStatus(); if (!st) return;
       var secs = ((window.top.PUB_CONFIG || window.PUB_CONFIG || {}).sections) || [];
-      _byInvite = { ai: secs.some(function(s) { return s.slug === 'build' && !s.navHidden; }), until: st.grantUntil };
+      _byInvite = { ai: secs.some(function(s) { return s.slug === 'build' && !s.navHidden; }) };
       var btn = document.getElementById('planManageBtn');
       if (btn) { platform.ui.buttonText(btn, _byInvite.ai ? 'AI Builder' : 'Have a code?'); btn.classList.toggle('pui-b-outline', !_byInvite.ai); btn.hidden = false; }
     } catch (e) {}
@@ -1484,7 +1484,7 @@
     if (!_byInvite) return openPlanModal();
     var U = (window.top.platform && window.top.platform.ui) || platform.ui;
     if (!_byInvite.ai) return U.aiInvite();
-    U.toast('AI Builder is on' + (_byInvite.until ? ' until ' + U.fmtDate(_byInvite.until) : ''));
+    U.toast('AI Builder is on');
   }
   function initPlanManage() {
     var btn = document.getElementById('planManageBtn');
