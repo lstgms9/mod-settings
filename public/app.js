@@ -717,21 +717,6 @@
     free: 'Free', lite: 'OK Lite', standard: 'OK Standard', pro: 'OK Pro',
     player: 'Player', dev: 'Dev', studio: 'Studio', studio_pro: 'Studio Pro',
   };
-  // plan names from the tenant's sign-up tiers (planStyle 'two' only): the tier whose userTier matches → its name;
-  // a tier with no paid plan of its own (player/dev) → the free plan's name. null → use the generic names.
-  var _planCfg = null;
-  async function tenantPlanName(tier) {
-    try {
-      if (!_planCfg) _planCfg = (await planCfg()) || {};
-      if (!_planCfg || _planCfg.planStyle !== 'two' || !Array.isArray(_planCfg.tiers)) return null;
-      function nice(n) { return String(n || '').toLowerCase().replace(/\b(ai)\b/g, 'AI').replace(/(^|\s)([a-z])/g, function(m, a, b) { return a + b.toUpperCase(); }); }
-      var hit = _planCfg.tiers.find(function(t) { return t.userTier === tier || t.id === tier; });
-      if (hit && hit.monthly > 0) return nice(hit.name);
-      var free = _planCfg.tiers.find(function(t) { return !(t.monthly > 0); });
-      return free ? nice(free.name) : null;
-    } catch (e) { return null; }
-  }
-
   // ── Apply loaded prefs to UI ────────────────────────────────
   async function applyPrefs() {
     // seg controls
@@ -871,14 +856,11 @@
         planVal = ses2 && ses2.tier;
       } catch (_) {}
     }
-    await renderPlanLine();   // a two-plan site (gamoid): its own line + button (Damon 2026-10-19)
+    await renderPlanLine();   // a site whose AI Builder is by invite (gamoid): its own button
     if (planVal) {
-      // the tenant's OWN plan names when its sign-up names them (gamoid two plans: studio → 'AI Builder', anything
-      // without a paid plan → 'Free'), else the generic names (uniMaster v237: Account still said 'Studio plan')
-      var _pn = await tenantPlanName(planVal);
       var planEl = document.getElementById('planManageBtn');
-      var label = _pn || ((TIER_NAMES[planVal] || (planVal.charAt(0).toUpperCase() + planVal.slice(1))) + ' plan');
-      if (planEl && !_planTwo) { platform.ui.buttonText(planEl, label); planEl.hidden = false; }
+      var label = (TIER_NAMES[planVal] || (planVal.charAt(0).toUpperCase() + planVal.slice(1))) + ' plan';
+      if (planEl && !_byInvite) { platform.ui.buttonText(planEl, label); planEl.hidden = false; var mb = document.getElementById('stgManageBtn'); if (mb) mb.hidden = false; }
     }
     // Studio identity chip — icon square + logo wordmark. Renders to the
     // LEFT of the tier badge for studio-tier viewers. Square = ui.studioIcon;
@@ -1483,38 +1465,26 @@
     var tiers = (window.SIGNUP_CONFIG && window.SIGNUP_CONFIG.tiers) || [];
     return tiers.some(function (t) { return t.userTier === 'studio' && (t.form || []).indexOf('studioSlug') !== -1; });
   }
-  // THE PLAN LINE on a two-plan site (Damon 2026-10-19, gamoid): Free → 'Free' + 'Upgrade to AI Builder' (the code-
-  // locked step: a valid invite code gives this account the pilot's free month); AI Builder → 'AI Builder · $10/mo' +
-  // 'Manage' (Stripe's hosted billing page) where billing is on file, else the invite's free-month line.
-  var _planTwo = null;   // { paid, free, st } once drawn
-  var _planFresh = false;   // after a plan change the status is read anew
+  // AI BUILD BY INVITE (Damon 12-23: no plan or price anywhere for now; config.signup.studioAiCodesOnly): the button at the top right says
+  // 'AI Builder' on an account that has it (a tap: it is on, and until when), and 'Have a code?' on any other (THE invite pop-up). Who has it
+  // is what the server gave this page: its Build section whole (user.build / the team), or nav-less
+  var _planCfg = null, _byInvite = null;   // the account's plan status once drawn
   async function renderPlanLine() {
     try {
       if (!_planCfg) _planCfg = (await planCfg()) || {};
-      if (!_planCfg || _planCfg.planStyle !== 'two' || !Array.isArray(_planCfg.tiers)) return;
-      var paid = _planCfg.tiers.find(function(t) { return t.monthly > 0; }), free = _planCfg.tiers.find(function(t) { return !(t.monthly > 0); });
-      if (!paid || !free) return;
-      var st = _planFresh ? await (await fetch((platform.basePath || '') + '/api/billpay/plan-status', { credentials: 'same-origin' })).json() : await planStatus();
-      if (!st) return;
-      function nice(n) { return String(n || '').toLowerCase().replace(/\b(ai)\b/g, 'AI').replace(/(^|\s)([a-z])/g, function(m, a, b) { return a + b.toUpperCase(); }); }
-      var isAI = st.tier === 'studio' || st.tier === 'studio_pro' || !!st.grantUntil;
-      var keep = !isAI && !!st.grantEndedAt && !st.subscribed;   // the invite's free month ended: 'Keep AI Builder: add a card'
-      _planTwo = { paid: paid, name: nice(paid.name), isAI: isAI, keep: keep, st: st };
-      // THE PLAN BUTTON, top right (Damon 2026-10-20): 'AI Builder' — tap to manage it — or 'Upgrade' on Free
+      if (_planCfg.studioAiCodesOnly !== true) return;
+      var st = await planStatus(); if (!st) return;
+      var secs = ((window.top.PUB_CONFIG || window.PUB_CONFIG || {}).sections) || [];
+      _byInvite = { ai: secs.some(function(s) { return s.slug === 'build' && !s.navHidden; }), until: st.grantUntil };
       var btn = document.getElementById('planManageBtn');
-      if (btn) { platform.ui.buttonText(btn, isAI ? nice(paid.name) : nice(free.name)); btn.setAttribute('data-plan', isAI ? 'ai' : 'free'); btn.classList.toggle('pui-b-outline', !isAI); btn.hidden = false; }   // Free: the outline look, AI Builder: filled
+      if (btn) { platform.ui.buttonText(btn, _byInvite.ai ? 'AI Builder' : 'Have a code?'); btn.classList.toggle('pui-b-outline', !_byInvite.ai); btn.hidden = false; }
     } catch (e) {}
   }
-  // THE PLAN BUTTON → the MANAGE ACCOUNT pop-up (Damon 2026-10-20): the sign-up page's own two plan cards
-  // (/signup?pop=1&manage=1, mod-signup manageMode), the current one marked; it does the switching (Free at the month's
-  // end, AI Builder by card or an invite code) and says so (postMessage 'plan-changed') → this button follows
-  var _manageHooked = false;
   function planButton() {
-    if (!_planTwo) return openPlanModal();
-    var T = window.top, U = T.platform && T.platform.ui; if (!U || !U.modal) return;
-    var m = U.modal({ frame: (platform.basePath || '') + '/signup?pop=1&manage=1', title: '' });
-    m.modal.style.width = 'min(760px, calc(100vw - 2 * var(--pui-pop-gap, 10px)))'; m.modal.style.maxWidth = 'none';
-    if (!_manageHooked) { _manageHooked = true; T.addEventListener('message', function(e) { if (e.data && e.data.type === 'plan-changed') { _planFresh = true; renderPlanLine(); } }); }
+    if (!_byInvite) return openPlanModal();
+    var U = (window.top.platform && window.top.platform.ui) || platform.ui;
+    if (!_byInvite.ai) return U.aiInvite();
+    U.toast('AI Builder is on' + (_byInvite.until ? ' until ' + U.fmtDate(_byInvite.until) : ''));
   }
   function initPlanManage() {
     var btn = document.getElementById('planManageBtn');
@@ -1951,7 +1921,7 @@
   // the old class stays only for where it sits in the layout (its own look is gone)
   function sharedButtons() {
     var U = window.platform.ui, B = {
-      stgManageBtn: { kind: 'filled', size: 'sm', text: 'Manage account', className: 'stg-manage-btn' },   // sm: it shares the heading's row (it ran off a 390 screen at full size)
+      stgManageBtn: { kind: 'filled', size: 'sm', text: 'Manage account', hidden: true, className: 'stg-manage-btn' },   // sm: it shares the heading's row (it ran off a 390 screen at full size)
       planManageBtn: { kind: 'filled', size: 'sm', colour: 'yellow', text: 'Plan', hidden: true, className: 'stg-plan-btn' },
       changePwBtn: { kind: 'outline', text: 'Change password', className: 'stg-acct-cta' },
       deleteBtn: { kind: 'outline', colour: 'danger', text: 'Delete Account', className: 'stg-btn-danger' },
@@ -1978,7 +1948,7 @@
     } catch (_) {}
 
     adminSurfaces(); openTabs();   // Account's reads start together (a two-plan site's plan line + studio chip too)
-    planCfg().then(function(c) { if (c && c.planStyle === 'two') { planStatus(); studioThings(); } });
+    planCfg().then(function(c) { if (c && c.studioAiCodesOnly === true) { planStatus(); studioThings(); } });
     var both = await Promise.all([API.get('/prefs'), platform.user.current().catch(function() { return null; })]);
     var data = both[0];
     if (data && !data.error) {
