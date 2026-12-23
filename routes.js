@@ -343,12 +343,20 @@ module.exports = function(router, ctx) {
   // ── 2FA: email setup — a code to the account's address (Damon 2026-10-18: email 2FA works — same record as
   // sign-in, the code single use, 10 minutes, 5 tries, stored hashed) ──
   const hash6 = (c) => crypto.createHash('sha256').update(String(c)).digest('hex');
+  // at most 5 code mails an hour for one account and one door, like sign-in's 'send again' (each mail costs money). The sign-in code itself is not here
+  const mailed = new Map(), mailOk = (req, res, door) => {
+    const now = Date.now(), k = req.instanceSlug + ':' + req.user.studio + ':' + door, l = (mailed.get(k) || []).filter((t) => t > now - 3600000);
+    if (l.length >= 5) { res.error(429, 'Too many codes sent — please try again in an hour'); return false; }
+    if (mailed.size > 5000) for (const [x, v] of mailed) if (!v.some((t) => t > now - 3600000)) mailed.delete(x);
+    mailed.set(k, l.concat(now)); return true;
+  };
   router.post('/2fa/setup-email', async (req, res) => {
     if (!req.user) return res.error(401, 'Not logged in');
     const _h = await holderOr503(req, res); if (!_h) return; const th = _h.th;
     if (!th) return res.error(404, 'User not found');
     if (th.tfa) return res.error(400, '2FA is already on');
     if (!th.email) return res.error(400, 'Your account has no email address to send a code to');
+    if (!mailOk(req, res, 'set-up')) return;
     const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
     await th.save({ tfaPending: { method: 'email', hash: hash6(code), expires: Date.now() + 600000, tries: 0 } });
     const a = okAuth(), sent = a && a.tfaMailCode ? await a.tfaMailCode(req.instanceSlug, th.email, code, 'Your 2FA set-up code') : false;
@@ -374,6 +382,7 @@ module.exports = function(router, ctx) {
     if (!req.user) return res.error(401, 'Not logged in');
     const _h = await holderOr503(req, res); if (!_h) return; const th = _h.th, a = okAuth();
     if (!th || !th.tfa || th.tfa.method !== 'email' || !th.client || !a) return res.error(400, 'No emailed code for this account');
+    if (!mailOk(req, res, 'off')) return;
     const sent = await a.tfaSendEmailCode(storage, th.client, req.instanceSlug);
     res.json({ ok: true, sent: !!sent });
   });
