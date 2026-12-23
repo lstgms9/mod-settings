@@ -158,6 +158,8 @@
   function initNav() {
     var sidebar = document.getElementById('stgSidebar');
     if (!sidebar) return;
+    // 'Your own AI' and the autopilot are there only where AI is on for them (ui.aiOn)
+    if (!platform.ui.aiOn()) ['ai', 'autopilot'].forEach(function(k) { document.querySelectorAll('.stg-nav-item[data-section="' + k + '"], #sec-' + k).forEach(function(el) { el.remove(); }); });
     sidebar.addEventListener('click', function(e) {
       var item = e.target.closest('.stg-nav-item');
       if (!item) return;
