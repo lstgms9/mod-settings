@@ -143,7 +143,7 @@ module.exports = function(router, ctx) {
         if (c && c.data) {
           prefs.plan = c.data.tier || c.data.plan || 'free';
           const pn = require.main.require('./lib/personName');   // THE NAME (lib/personName, Damon 2026-12-02: there is no display name)
-          prefs.name = (pn.siteOn() ? pn.personName(c.data, pn.studioNames(await storage.list('thing'))[req.user.slug]) : c.data.username) || c.data.username || c.data.handle || req.user.email;
+          prefs.name = (pn.siteOn() ? pn.personName(c.data, pn.studioNames(await storage.list('thing', null, { readOnly: true }))[req.user.slug]) : c.data.username) || c.data.username || c.data.handle || req.user.email;
           prefs.email = c.data.email || req.user.email;
         }
       } catch (_) {}
@@ -539,7 +539,7 @@ module.exports = function(router, ctx) {
     const all = await storage.list('team_member', { studio: req.user.studio });
     const members = [], ic = await require.main.require('./lib/profile-icon').iconsFor(storage, all.map((m) => String((m.data || m).email || '').toLowerCase()));
     // each member's NAME (lib/personName): their account's, found by their email; none yet - the row shows the email
-    const pn = require.main.require('./lib/personName'), naming = pn.siteOn(), sn = naming ? pn.studioNames(await storage.list('thing')) : {}, byMail = {};
+    const pn = require.main.require('./lib/personName'), naming = pn.siteOn(), sn = naming ? pn.studioNames(await storage.list('thing', null, { readOnly: true })) : {}, byMail = {};
     ((await storage.list('client')) || []).forEach((c) => { const d = c.data || c, em = String(d.email || '').toLowerCase(); if (em && !byMail[em]) byMail[em] = [c.id, d]; });
     const nameOf = (em) => { const h = byMail[String(em || '').toLowerCase()]; return h ? ((naming ? pn.personName(h[1], sn[h[0]]) : h[1].username) || h[1].username || null) : null; };
     for (const m of all) {
